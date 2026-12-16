@@ -72,23 +72,35 @@
   <img src="docs/images/rail-themes.png" width="13.5%" alt="Rabbit R1 running r1metal, Rail theme, themes">
   <img src="docs/images/rail-chat.png" width="13.5%" alt="Rabbit R1 running r1metal, Rail theme, chat">
 </p>
-<p align="center"><sub>Six themes, sixteen color palettes each</sub></p>
+
+<p align="center"><b>Pads</b> · A display over nine pads</p>
+<p align="center">
+  <img src="docs/images/pads-home.png" width="13.5%" alt="Rabbit R1 running r1metal, Pads theme, home">
+  <img src="docs/images/pads-settings.png" width="13.5%" alt="Rabbit R1 running r1metal, Pads theme, settings">
+  <img src="docs/images/pads-notes.png" width="13.5%" alt="Rabbit R1 running r1metal, Pads theme, notes">
+  <img src="docs/images/pads-power.png" width="13.5%" alt="Rabbit R1 running r1metal, Pads theme, power">
+  <img src="docs/images/pads-pictures.png" width="13.5%" alt="Rabbit R1 running r1metal, Pads theme, pictures">
+  <img src="docs/images/pads-themes.png" width="13.5%" alt="Rabbit R1 running r1metal, Pads theme, themes">
+  <img src="docs/images/pads-chat.png" width="13.5%" alt="Rabbit R1 running r1metal, Pads theme, chat">
+</p>
+<p align="center"><sub>Seven themes, twenty color palettes each</sub></p>
 
 ## What you get
 
 - **60 frames a second, everywhere. Every screen, every scroll of the wheel.**
 - **A week on standby. Days of normal use on a charge.**
-- **An AI that knows you.** One endless conversation that searches the web, remembers you, opens every screen, changes settings, sets alarms, reminders and timers, looks at a photo you show it and answers aloud.
+- **An AI that knows you.** One endless conversation that searches the web, remembers you, opens every screen, changes settings, sets alarms, reminders and timers, looks at a photo you show it, answers aloud, and shows you lists, tables and pictures it draws or finds on the web.
 - **Signal.** Link the R1 to your Signal account: read, type or say messages, one to one and in groups, with photos, videos, voice notes and reactions. Auto mode lets the AI answer a contact for you.
 - **Signal calls.** Audio and video, one to one and in groups, made and taken on the R1.
 - **Online without Wi-Fi.** Switch the modem on, and with a SIM in the R1 goes online over LTE wherever there is no Wi-Fi.
 - **A USB modem with a VPN.** On a cable the R1 lends a computer its SIM's connection, through a WireGuard tunnel if you want one.
 - **A browser you talk to.** Say a site, a topic or a link's number: the page comes as text, and a touch has the R1 read it aloud.
 - **A bell.** Alarms, reminders and timers, as many as you like, set by saying when.
+- **Your Hue lights.** Pair a Philips Hue bridge by asking, then have the robot switch, dim and color your rooms or recall a scene.
 - **Voice notes.** Recorded, transcribed, summarized, saved as Markdown and PDF.
 - **Live translator** between two languages.
 - **A real camera.** 2448×2448 photos merged from bursts of frames, 720p video at 60 fps with sound, and any photo redrawn as pixel art in about 13 seconds.
-- **A morning paper.** A daily edition of news and finance from 47 sources, and of anything else you ask for: say the subject, and the R1 finds its feeds.
+- **A morning paper.** A daily edition of news and finance from 47 sources, and of anything else you ask for: say the subject, and the R1 finds its feeds. Each section comes in the language you set for it.
 - **Encrypted.** A passphrase encrypts everything the R1 keeps of you: keys, passwords, Signal, settings, photos, videos, notes, news and the conversation.
 - **Your files on your computer.** Switch the drive on and the R1 shows up as a read-only drive; `r1 backup` copies all it keeps into one encrypted file, and `r1 restore` puts it back.
 - **No subscription.** You pay OpenAI only for what you use, up to a monthly limit you set.
@@ -104,7 +116,7 @@
 
 ## How?
 
-Linux 4.19, from Rabbit's published source with 265 patches of our own, drives the hardware. One static Rust program is the whole system: `/init`, process 1. No Android, no shell, no vendor libraries. It programs the camera and the codecs register by register, boots the LTE modem, draws every pixel itself, and speaks Signal's protocol, its calls with Opus, VP8 and VP9, and WireGuard in its own code. All of it is built with LLVM 23.1 for the R1's Cortex-A53: the program by Rust 1.99 at `opt-level = 3` with full LTO into one codegen unit, its C by clang at `-O3`, the kernel with ThinLTO.
+Linux 4.19, from Rabbit's published source with 262 patches of our own, drives the hardware. One static Rust program is the whole system: `/init`, process 1. No Android, no shell, no vendor libraries. It programs the camera and the codecs register by register, boots the LTE modem, draws every pixel itself, and speaks Signal's protocol, its calls with Opus, VP8 and VP9, and WireGuard in its own code. All of it is built with LLVM 23.1 for the R1's Cortex-A53: the program's Rust 1.99 at `opt-level = 3` and its C at `-O3`, optimized at the link as one program by ThinLTO, the kernel with ThinLTO too.
 
 That fixes what held the R1 back:
 
@@ -117,7 +129,7 @@ That fixes what held the R1 back:
 
 As a side project, `r1` came about: a flasher that flashes and restores the R1 hassle-free from macOS or Linux, one file with nothing else to install. Its commands are in [cli.md](cli.md).
 
-The kernel patches and configuration are in [`kernel/`](kernel). The full source, 262,000 lines of Rust built as a functional core and an imperative shell, is in [r1metal-rabbit-r1-source](https://github.com/nesdeq/r1metal-rabbit-r1-source).
+The kernel patches and configuration are in [`kernel/`](kernel). The full source, 271,000 lines of Rust built as a functional core and an imperative shell, is in [r1metal-rabbit-r1-source](https://github.com/nesdeq/r1metal-rabbit-r1-source).
 
 ## Install
 
@@ -158,10 +170,10 @@ curl -LO $base/boot.img -LO $base/dtbo.img
 **3. Flash.** Turn the R1 off, run this, then plug the R1 in:
 
 ```sh
-./r1 flash boot.img --overlay dtbo.img
+./r1 flash boot.img --overlay dtbo.img --log off
 ```
 
-Paste your OpenAI key when asked; `r1` checks it and puts it on the R1. The first flash erases the R1. When `r1` is done, the R1 starts r1metal.
+Paste your OpenAI key when asked; `r1` checks it and puts it on the R1. The first flash erases the R1. When `r1` is done, the R1 starts r1metal. With `--log off` it keeps no logs; `./r1 sh log on` switches them on.
 
 **4. Choose a passphrase** of 6 to 12 characters when the R1 first starts, and type it again. It encrypts everything the R1 keeps of you, and the R1 asks for it at every start. Nothing recovers a lost one: only a flash with `--wipe` starts over, erasing everything.
 

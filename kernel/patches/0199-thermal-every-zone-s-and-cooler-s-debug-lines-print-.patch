@@ -93,7 +93,7 @@ index 85693b183..d04407db2 100644
  #define mtk_cooler_mutt_dprintk_always(fmt, args...) \
  pr_debug("[Thermal/TC/mutt]" fmt, ##args)
  
-+/* a debug line prints where clmutt took klog 1 or printk.debug is set */
++/* a debug line prints while printk.debug is set */
  #define mtk_cooler_mutt_dprintk(fmt, args...) \
  do { \
 -	if (cl_mutt_klog_on == 1) \
@@ -109,7 +109,7 @@ index d8227c722..c7e47552b 100644
  static unsigned int fg_app_pid;
  static int mtkts_ta_debug_log;
  
-+/* a debug line prints where ta_log is set or printk.debug is set */
++/* a debug line prints while printk.debug is set */
  #define tsta_dprintk(fmt, args...)   \
  	do {                                    \
 -		if (mtkts_ta_debug_log) {                \
@@ -312,7 +312,7 @@ index e10ec798f..24d57ec73 100644
  
  static int wmt_tm_debug_log;
  static DEFINE_MUTEX(WMT_pg_task_lock);
-+/* a debug line prints where clwmt_val took log=1 or printk.debug is set */
++/* a debug line prints while printk.debug is set */
  #define wmt_tm_dprintk(fmt, args...)   \
  do { \
 -	if (wmt_tm_debug_log) \

@@ -3,19 +3,22 @@ From: r1metal <r1metal@localhost>
 Date: Thu, 19 Nov 2026 22:05:08 +0100
 Subject: [PATCH] power_throttling: DLPT budgets the cell down to 3.4 V
 
-DLPT_VOLT_MIN is 3400: the current DLPT hands PBM is the one that takes
+DLPT_VOLT_MIN is POWER_INT0_VOLT, 3400, which the low battery driver's
+header names for both: the current DLPT hands PBM is the one that takes
 the cell to 3.4 V by its resistance, the voltage the low battery level
-clears at (POWER_INT0_VOLT) and the firmware's cutoff lies at. Upstream
-budgets down to 3.1 V: under the 3.25 V at which the low battery level
-cuts the processors to 600 mW, and 0.5 V over the PMIC's undervoltage
-lockout, where a load the budget does not count, a camera or a radio,
-takes a worn cell under it.
+clears at and the firmware's cutoff lies at. Upstream budgets down to
+3.1 V: under the 3.25 V at which the low battery level cuts the
+processors to 600 mW, and 0.5 V over the PMIC's undervoltage lockout,
+where a load the budget does not count, a camera or a radio, takes a
+worn cell under it.
 ---
  .../mediatek/power_throttling/mtk_dynamic_loading_throttling.c | 3 ++-
- 1 file changed, 2 insertions(+), 1 deletion(-)
+ .../mediatek/power_throttling/mtk_low_battery_throttling.c     | 1 -
+ .../mediatek/power_throttling/mtk_low_battery_throttling.h     | 3 +++
+ 3 files changed, 5 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/misc/mediatek/power_throttling/mtk_dynamic_loading_throttling.c b/drivers/misc/mediatek/power_throttling/mtk_dynamic_loading_throttling.c
-index f08b51bdc..2814e5ff1 100644
+index 4537b456b..38138135d 100644
 --- a/drivers/misc/mediatek/power_throttling/mtk_dynamic_loading_throttling.c
 +++ b/drivers/misc/mediatek/power_throttling/mtk_dynamic_loading_throttling.c
 @@ -25,7 +25,8 @@
@@ -23,8 +26,34 @@ index f08b51bdc..2814e5ff1 100644
  #define IMAX_MAX_VALUE			5500
  #define DLPT_NOTIFY_FAST_UISOC		30
 -#define	DLPT_VOLT_MIN			3100
-+/* The budget keeps the cell at the voltage the low battery level clears at, POWER_INT0_VOLT */
-+#define	DLPT_VOLT_MIN			3400
++/* The budget keeps the cell at the voltage the low battery level clears at */
++#define	DLPT_VOLT_MIN			POWER_INT0_VOLT
  
  struct reg_t {
  	unsigned int addr;
+diff --git a/drivers/misc/mediatek/power_throttling/mtk_low_battery_throttling.c b/drivers/misc/mediatek/power_throttling/mtk_low_battery_throttling.c
+index 4d38d3771..5ff6a6ecc 100644
+--- a/drivers/misc/mediatek/power_throttling/mtk_low_battery_throttling.c
++++ b/drivers/misc/mediatek/power_throttling/mtk_low_battery_throttling.c
+@@ -11,7 +11,6 @@
+ #include "mtk_low_battery_throttling.h"
+ #include "pmic_lbat_service.h"
+ 
+-#define POWER_INT0_VOLT 3400
+ #define POWER_INT1_VOLT 3250
+ #define POWER_INT2_VOLT 3100
+ 
+diff --git a/drivers/misc/mediatek/power_throttling/mtk_low_battery_throttling.h b/drivers/misc/mediatek/power_throttling/mtk_low_battery_throttling.h
+index 164569b78..e4446f0a0 100644
+--- a/drivers/misc/mediatek/power_throttling/mtk_low_battery_throttling.h
++++ b/drivers/misc/mediatek/power_throttling/mtk_low_battery_throttling.h
+@@ -7,6 +7,9 @@
+ #ifndef __MTK_LOW_BATTERY_THROTTLING_H__
+ #define __MTK_LOW_BATTERY_THROTTLING_H__
+ 
++/* The voltage in mV the low battery level clears at */
++#define POWER_INT0_VOLT 3400
++
+ enum LOW_BATTERY_LEVEL_TAG {
+ 	LOW_BATTERY_LEVEL_0 = 0,
+ 	LOW_BATTERY_LEVEL_1 = 1,

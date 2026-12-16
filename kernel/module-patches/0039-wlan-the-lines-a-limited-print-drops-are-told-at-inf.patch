@@ -8,14 +8,14 @@ kalPrintLogLimited keeps the count of the lines its ratelimit drops
 lets through, instead of the kernel's warning after a burst of info
 lines.
 ---
- .../wlan/core/gen4m/os/linux/include/gl_kal.h | 30 +++++++++++++++++--
- 1 file changed, 27 insertions(+), 3 deletions(-)
+ .../wlan/core/gen4m/os/linux/include/gl_kal.h | 27 ++++++++++++++++---
+ 1 file changed, 24 insertions(+), 3 deletions(-)
 
 diff --git a/connectivity/wlan/core/gen4m/os/linux/include/gl_kal.h b/connectivity/wlan/core/gen4m/os/linux/include/gl_kal.h
-index 88d8099..99460fb 100644
+index 88d8099..4fb3558 100644
 --- a/connectivity/wlan/core/gen4m/os/linux/include/gl_kal.h
 +++ b/connectivity/wlan/core/gen4m/os/linux/include/gl_kal.h
-@@ -925,13 +925,37 @@ int8_t atoi(uint8_t ch);
+@@ -925,13 +925,34 @@ int8_t atoi(uint8_t ch);
  
  #define kalGetTimeTick()                jiffies_to_msecs(jiffies)
  
@@ -37,12 +37,9 @@ index 88d8099..99460fb 100644
  ({									\
 -	static DEFINE_RATELIMIT_STATE(_rs,				\
 -		DEFAULT_RATELIMIT_INTERVAL, DEFAULT_RATELIMIT_BURST);	\
-+	static struct ratelimit_state _rs = {				\
-+		.lock = __RAW_SPIN_LOCK_UNLOCKED(_rs.lock),		\
-+		.interval = DEFAULT_RATELIMIT_INTERVAL,			\
-+		.burst = DEFAULT_RATELIMIT_BURST,			\
-+		.flags = RATELIMIT_MSG_ON_RELEASE,			\
-+	};								\
++	static struct ratelimit_state _rs = RATELIMIT_STATE_INIT_FLAGS(	\
++		_rs, DEFAULT_RATELIMIT_INTERVAL,			\
++		DEFAULT_RATELIMIT_BURST, RATELIMIT_MSG_ON_RELEASE);	\
 +	int _missed;							\
  									\
 -	if (__ratelimit(&_rs))						\

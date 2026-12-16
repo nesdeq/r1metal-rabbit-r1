@@ -92,7 +92,7 @@ index d3fb744..c8db4db 100644
  
  extern INT32 gStpDbgLvl;
  
-+/* the debug, trace and packet head lines print at their level or while printk.debug is set */
++/* the debug and trace lines print while printk.debug is set; a packet's head is dumped at its level or while it is set */
  #define STP_DBG_FUNC(fmt, arg...)    do {\
 -	if (gStpDbgLvl >= STP_LOG_DBG)\
 +	if (gStpDbgLvl >= STP_LOG_DBG || printk_debugging())\
@@ -159,7 +159,7 @@ index 251f2ed..c5b3606 100644
  #define DFT_TAG         "[WMT-DFT]"
  #endif
  
-+/* the loud, debug and trace lines print at their level or while printk.debug is set */
++/* the loud, debug and trace lines print while printk.debug is set */
  #define WMT_LOUD_FUNC(fmt, arg...) \
  do { \
 -	if (gWmtDbgLvl >= WMT_LOG_LOUD) \
@@ -215,7 +215,7 @@ index 474803c..d0a3d02 100644
  extern INT32 gHifSdioDbgLvl;
  
  
-+/* the loud and debug lines print while printk.debug is set too */
++/* the loud and debug lines print while printk.debug is set */
  #define HIF_SDIO_LOUD_FUNC(fmt, arg...)	\
 -do { if (gHifSdioDbgLvl >= HIF_SDIO_LOG_LOUD)	\
 +do { if (gHifSdioDbgLvl >= HIF_SDIO_LOG_LOUD || printk_debugging())	\

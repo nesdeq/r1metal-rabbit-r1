@@ -8,17 +8,28 @@ vcodec_lockhw_venc, looks at the block without waiting on HWLockEvent,
 which no unlock has set yet; upstream's wait times out at once and
 prints an error before it takes the free block.
 ---
- .../videocodec/mt6765/videocodec_kernel_driver.c | 16 ++--------------
- 1 file changed, 2 insertions(+), 14 deletions(-)
+ .../mt6765/videocodec_kernel_driver.c         | 33 ++-----------------
+ 1 file changed, 3 insertions(+), 30 deletions(-)
 
 diff --git a/drivers/misc/mediatek/videocodec/mt6765/videocodec_kernel_driver.c b/drivers/misc/mediatek/videocodec/mt6765/videocodec_kernel_driver.c
-index c90e301bb..290ad64c0 100644
+index c90e301bb..904cd153d 100644
 --- a/drivers/misc/mediatek/videocodec/mt6765/videocodec_kernel_driver.c
 +++ b/drivers/misc/mediatek/videocodec/mt6765/videocodec_kernel_driver.c
-@@ -987,13 +987,7 @@ static long vcodec_lockhw_vdec(struct VAL_HW_LOCK_T *pHWLock, char *bLockedHW)
- 		}
- 		mutex_unlock(&HWLockEventTimeoutLock);
+@@ -978,23 +978,10 @@ static long vcodec_lockhw_vdec(struct VAL_HW_LOCK_T *pHWLock, char *bLockedHW)
  
+ 	/* Loop until lock hw successful */
+ 	while ((*bLockedHW) == VAL_FALSE) {
++		/* The first lock waits for no unlock: none has set the event yet. */
+ 		mutex_lock(&HWLockEventTimeoutLock);
+-		if (HWLockEvent.u4TimeoutMs == 1) {
++		if (HWLockEvent.u4TimeoutMs == 1)
+ 			pr_info("VDEC_LOCKHW, First Use Dec HW!!\n");
+-			FirstUseDecHW = 1;
+-		} else {
+-			FirstUseDecHW = 0;
+-		}
+-		mutex_unlock(&HWLockEventTimeoutLock);
+-
 -		if (FirstUseDecHW == 1) {
 -			/* Add one line comment for avoid kernel coding style,
 -			 * WARNING:BRACES:
@@ -26,14 +37,24 @@ index c90e301bb..290ad64c0 100644
 -			eValRet = eVideoWaitEvent(&HWLockEvent,
 -						sizeof(struct VAL_EVENT_T));
 -		}
-+		/* The first lock waits for no unlock: none has set the event yet. */
- 		mutex_lock(&HWLockEventTimeoutLock);
+-		mutex_lock(&HWLockEventTimeoutLock);
  		if (HWLockEvent.u4TimeoutMs != 1000) {
  			HWLockEvent.u4TimeoutMs = 1000;
-@@ -1221,14 +1215,8 @@ static long vcodec_lockhw_venc(struct VAL_HW_LOCK_T *pHWLock, char *bLockedHW)
- 			FirstUseEncHW = 0;
+ 			FirstUseDecHW = 1;
+@@ -1212,25 +1199,11 @@ static long vcodec_lockhw_venc(struct VAL_HW_LOCK_T *pHWLock, char *bLockedHW)
  		}
- 		mutex_unlock(&HWLockEventTimeoutLock);
+ 
+ 		/* Wait to acquire Enc HW lock */
++		/* The first lock waits for no unlock: none has set the event yet. */
+ 		mutex_lock(&HWLockEventTimeoutLock);
+ 		if (HWLockEvent.u4TimeoutMs == 1) {
+ 			pr_info("VENC_LOCKHW, First Use Enc HW %d!!\n",
+ 					pHWLock->eDriverType);
+-			FirstUseEncHW = 1;
+-		} else {
+-			FirstUseEncHW = 0;
+-		}
+-		mutex_unlock(&HWLockEventTimeoutLock);
 -		if (FirstUseEncHW == 1) {
 -			/* Add one line comment for avoid kernel coding
 -			 * style, WARNING:BRACES:
@@ -41,11 +62,12 @@ index c90e301bb..290ad64c0 100644
 -			eValRet = eVideoWaitEvent(&HWLockEvent,
 -						sizeof(struct VAL_EVENT_T));
 -		}
- 
-+		/* The first lock waits for no unlock: none has set the event yet. */
- 		mutex_lock(&HWLockEventTimeoutLock);
- 		if (HWLockEvent.u4TimeoutMs == 1) {
+-
+-		mutex_lock(&HWLockEventTimeoutLock);
+-		if (HWLockEvent.u4TimeoutMs == 1) {
  			HWLockEvent.u4TimeoutMs = 1000;
+ 			FirstUseEncHW = 1;
+ 		} else {
 -- 
 2.56.0
 

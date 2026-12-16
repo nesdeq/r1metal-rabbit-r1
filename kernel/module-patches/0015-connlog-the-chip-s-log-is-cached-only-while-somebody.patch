@@ -4,38 +4,17 @@ Date: Wed, 14 Oct 2026 10:41:38 +0200
 Subject: [PATCH] connlog: the chip's log is cached only while somebody has its
  node open
 
-Each log node counts its opens, and while no registered node of a type
-is open, the chip's log of that type is dropped at its EMI ring instead
-of cached. With no reader, the 128 KB Wi-Fi cache fills and every log
-interrupt warns "cache is full".
+The WMT and the Wi-Fi log node count their opens, and while the
+registered node of a type is not open, the chip's log of that type is
+dropped at its EMI ring instead of cached. With no reader, the 128 KB
+Wi-Fi cache fills and every log interrupt warns "cache is full".
 ---
- connectivity/bt/mt66xx/wmt/fw_log_bt.c        |  2 ++
  .../common/common_main/linux/fw_log_wmt.c     |  2 ++
  .../debug_utility/connsys_debug_utility.c     | 29 +++++++++++++++++++
  .../debug_utility/connsys_debug_utility.h     |  2 ++
- connectivity/gps/gps_stp/fw_log_gps.c         |  2 ++
  connectivity/wlan/adaptor/fw_log_wifi.c       |  2 ++
- 6 files changed, 39 insertions(+)
+ 4 files changed, 35 insertions(+)
 
-diff --git a/connectivity/bt/mt66xx/wmt/fw_log_bt.c b/connectivity/bt/mt66xx/wmt/fw_log_bt.c
-index 0573fad..93c28cb 100644
---- a/connectivity/bt/mt66xx/wmt/fw_log_bt.c
-+++ b/connectivity/bt/mt66xx/wmt/fw_log_bt.c
-@@ -238,12 +238,14 @@ static ssize_t fw_log_bt_read(struct file *filp, char __user *buf, size_t len, l
- static int fw_log_bt_open(struct inode *inode, struct file *file)
- {
- 	BT_LOG_PRT_INFO("major %d minor %d (pid %d)\n", imajor(inode), iminor(inode), current->pid);
-+	connsys_log_reader_open(CONNLOG_TYPE_BT);
- 	return 0;
- }
- 
- static int fw_log_bt_close(struct inode *inode, struct file *file)
- {
- 	BT_LOG_PRT_INFO("major %d minor %d (pid %d)\n", imajor(inode), iminor(inode), current->pid);
-+	connsys_log_reader_close(CONNLOG_TYPE_BT);
- 	return 0;
- }
- 
 diff --git a/connectivity/common/common_main/linux/fw_log_wmt.c b/connectivity/common/common_main/linux/fw_log_wmt.c
 index c8727e0..f9265a8 100644
 --- a/connectivity/common/common_main/linux/fw_log_wmt.c
@@ -121,26 +100,6 @@ index ea6da81..130ae9b 100644
 +int connsys_log_reader_close(int conn_type);
  ssize_t connsys_log_read_to_user(int conn_type, char __user *buf, size_t count);
  ssize_t connsys_log_read(int conn_type, char *buf, size_t count);
- 
-diff --git a/connectivity/gps/gps_stp/fw_log_gps.c b/connectivity/gps/gps_stp/fw_log_gps.c
-index 64049ed..a1cda03 100644
---- a/connectivity/gps/gps_stp/fw_log_gps.c
-+++ b/connectivity/gps/gps_stp/fw_log_gps.c
-@@ -101,6 +101,7 @@ long fw_log_gps_compat_ioctl(struct file *filp, unsigned int cmd, unsigned long
- static int fw_log_open(struct inode *inode, struct file *file)
- {
- 	pr_info("%s: gps major %d minor %d (pid %d)\n", __func__, imajor(inode), iminor(inode), current->pid);
-+	connsys_log_reader_open(CONNLOG_TYPE_GPS);
- 	return 0;
- }
- 
-@@ -111,6 +112,7 @@ static int fw_log_open(struct inode *inode, struct file *file)
- static int fw_log_close(struct inode *inode, struct file *file)
- {
- 	pr_info("%s: gps major %d minor %d (pid %d)\n", __func__, imajor(inode), iminor(inode), current->pid);
-+	connsys_log_reader_close(CONNLOG_TYPE_GPS);
- 	return 0;
- }
  
 diff --git a/connectivity/wlan/adaptor/fw_log_wifi.c b/connectivity/wlan/adaptor/fw_log_wifi.c
 index a222635..7a461f6 100644

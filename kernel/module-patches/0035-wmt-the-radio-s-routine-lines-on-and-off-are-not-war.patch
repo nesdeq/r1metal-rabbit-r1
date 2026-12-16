@@ -1,4 +1,4 @@
-From 975da892e5b922be87d16ad047c65af2aecdb389 Mon Sep 17 00:00:00 2001
+From 2bbedc7ad2b74622620f9a4be956e5a599b5e30f Mon Sep 17 00:00:00 2001
 From: r1metal <r1metal@localhost>
 Date: Wed, 14 Oct 2026 20:04:37 +0200
 Subject: [PATCH] wmt: the radio's routine lines on and off are not warnings
@@ -8,15 +8,13 @@ Subject: [PATCH] wmt: the radio's routine lines on and off are not warnings
 - The SoC's I2S and GPS sync pin stubs print at debug.
 - mtk_wcn_soc_aif_ctrl logs "fail" only on a failure and "ok" only on
   success.
-- mtk_wcn_soc_sw_init leaves power save to the caller's
-  ENABLE_PSM_MONITOR, as STP is not ready yet and the enable fails.
 ---
- .../common/common_main/core/stp_core.c         |  4 ++--
- .../common/common_main/core/wmt_func.c         |  8 ++++----
- .../common/common_main/core/wmt_ic_soc.c       | 18 +++++-------------
- connectivity/common/common_main/core/wmt_lib.c |  2 +-
- .../common_main/platform/wmt_plat_alps.c       |  4 ++--
- 5 files changed, 14 insertions(+), 22 deletions(-)
+ connectivity/common/common_main/core/stp_core.c          | 4 ++--
+ connectivity/common/common_main/core/wmt_func.c          | 8 ++++----
+ connectivity/common/common_main/core/wmt_ic_soc.c        | 7 ++++---
+ connectivity/common/common_main/core/wmt_lib.c           | 2 +-
+ connectivity/common/common_main/platform/wmt_plat_alps.c | 4 ++--
+ 5 files changed, 13 insertions(+), 12 deletions(-)
 
 diff --git a/connectivity/common/common_main/core/stp_core.c b/connectivity/common/common_main/core/stp_core.c
 index 80abc6b..eb4541d 100644
@@ -77,28 +75,10 @@ index d0374a4..e5b91d7 100644
  	} else {
  		WMT_ERR_FUNC("WMT-FUNC: null pointer mtk_wcn_wlan_remove\n");
 diff --git a/connectivity/common/common_main/core/wmt_ic_soc.c b/connectivity/common/common_main/core/wmt_ic_soc.c
-index 47ea4f3..32f11da 100644
+index 47ea4f3..0a5032b 100644
 --- a/connectivity/common/common_main/core/wmt_ic_soc.c
 +++ b/connectivity/common/common_main/core/wmt_ic_soc.c
-@@ -1746,16 +1746,7 @@ static INT32 mtk_wcn_soc_sw_init(P_WMT_HIF_CONF pWmtHifConf)
- 	}
- #endif
- 
--#if CFG_WMT_PS_SUPPORT
--	osal_assert(gp_soc_info != NULL);
--	if (gp_soc_info != NULL) {
--		if (gp_soc_info->bPsmSupport != MTK_WCN_BOOL_FALSE)
--			wmt_lib_ps_enable();
--		else
--			wmt_lib_ps_disable();
--	}
--#endif
--
-+	/* STP is not ready here; the caller's ENABLE_PSM_MONITOR starts PSM. */
- 	WMT_STEP_DO_ACTIONS_FUNC(STEP_TRIGGER_POINT_POWER_ON_END);
- 
- 	return 0;
-@@ -1889,9 +1880,10 @@ static INT32 mtk_wcn_soc_aif_ctrl(WMT_IC_PIN_STATE state, UINT32 flag)
+@@ -1889,9 +1889,10 @@ static INT32 mtk_wcn_soc_aif_ctrl(WMT_IC_PIN_STATE state, UINT32 flag)
  #endif
  	}
  
@@ -111,7 +91,7 @@ index 47ea4f3..32f11da 100644
  
  	return ret;
  }
-@@ -2035,7 +2027,7 @@ static INT32 mtk_wcn_soc_ver_check(VOID)
+@@ -2035,7 +2036,7 @@ static INT32 mtk_wcn_soc_ver_check(VOID)
  		WMT_ERR_FUNC("0x%x: hw_ver(0x%x) find wmt ic info fail\n", wmt_ic_ops_soc.icId, hw_ver);
  		return -3;
  	}
@@ -156,5 +136,5 @@ index e0de64d..1eb8fa2 100644
  	return 0;
  }
 -- 
-2.56.0
+2.47.3
 

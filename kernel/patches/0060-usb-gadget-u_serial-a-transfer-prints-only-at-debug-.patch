@@ -6,13 +6,15 @@ Subject: [PATCH] usb: gadget: u_serial: a transfer prints only at debug level
 pr_vmpt_debug runs only while its dynamic debug callsite is on and
 prints at KERN_DEBUG, ten transfers a second at most. Its rate limit
 prints no "callbacks suppressed" of its own, as the skip line counts
-what it drops.
+what it drops: RATELIMIT_STATE_INIT_FLAGS, as mainline has it, gives a
+static state its flags.
 ---
- drivers/usb/gadget/function/u_serial.c | 19 +++++++++++++++----
- 1 file changed, 15 insertions(+), 4 deletions(-)
+ drivers/usb/gadget/function/u_serial.c | 15 +++++++++++----
+ include/linux/ratelimit.h              |  6 +++++-
+ 2 files changed, 16 insertions(+), 5 deletions(-)
 
 diff --git a/drivers/usb/gadget/function/u_serial.c b/drivers/usb/gadget/function/u_serial.c
-index 9a81f4f0e..c99dc37f9 100644
+index 9a81f4f0e..0c986bf0b 100644
 --- a/drivers/usb/gadget/function/u_serial.c
 +++ b/drivers/usb/gadget/function/u_serial.c
 @@ -15,6 +15,7 @@
@@ -31,18 +33,14 @@ index 9a81f4f0e..c99dc37f9 100644
  
  
  /*
-@@ -138,17 +140,26 @@ static void pr_vmpt_debug(struct gs_port *port, int len,
+@@ -138,17 +140,22 @@ static void pr_vmpt_debug(struct gs_port *port, int len,
  			struct usb_request *req, bool dir)
  {
  	static unsigned int	skip;
 -	static DEFINE_RATELIMIT_STATE(ratelimit, 1 * HZ, 10);
 +	/* the skip line reports what the limit holds back, so the limit prints none */
-+	static struct ratelimit_state ratelimit = {
-+		.lock = __RAW_SPIN_LOCK_UNLOCKED(ratelimit.lock),
-+		.interval = 1 * HZ,
-+		.burst = 10,
-+		.flags = RATELIMIT_MSG_ON_RELEASE,
-+	};
++	static struct ratelimit_state ratelimit =
++		RATELIMIT_STATE_INIT_FLAGS(ratelimit, 1 * HZ, 10, RATELIMIT_MSG_ON_RELEASE);
 +
 +	if (!dynamic_debug_enabled("USB_ACM transfers\n"))
 +		return;
@@ -61,7 +59,7 @@ index 9a81f4f0e..c99dc37f9 100644
  					__func__,
  					port->port_num,
  					req->actual,
-@@ -158,7 +169,7 @@ static void pr_vmpt_debug(struct gs_port *port, int len,
+@@ -158,7 +165,7 @@ static void pr_vmpt_debug(struct gs_port *port, int len,
  					*((u8 *)req->buf+2));
  
  		if (skip > 0) {
@@ -70,6 +68,28 @@ index 9a81f4f0e..c99dc37f9 100644
  					__func__, skip);
  			skip = 0;
  		}
+diff --git a/include/linux/ratelimit.h b/include/linux/ratelimit.h
+index 8ddf79e92..e4091f7ae 100644
+--- a/include/linux/ratelimit.h
++++ b/include/linux/ratelimit.h
+@@ -23,12 +23,16 @@ struct ratelimit_state {
+ 	unsigned long	flags;
+ };
+ 
+-#define RATELIMIT_STATE_INIT(name, interval_init, burst_init) {		\
++#define RATELIMIT_STATE_INIT_FLAGS(name, interval_init, burst_init, flags_init) { \
+ 		.lock		= __RAW_SPIN_LOCK_UNLOCKED(name.lock),	\
+ 		.interval	= interval_init,			\
+ 		.burst		= burst_init,				\
++		.flags		= flags_init,				\
+ 	}
+ 
++#define RATELIMIT_STATE_INIT(name, interval_init, burst_init) \
++	RATELIMIT_STATE_INIT_FLAGS(name, interval_init, burst_init, 0)
++
+ #define RATELIMIT_STATE_INIT_DISABLED					\
+ 	RATELIMIT_STATE_INIT(ratelimit_state, 0, DEFAULT_RATELIMIT_BURST)
+ 
 -- 
 2.56.0
 

@@ -3,55 +3,12 @@ From: r1metal <r1metal@localhost>
 Date: Wed, 14 Oct 2026 15:19:31 +0200
 Subject: [PATCH] wmt: the weak driver init stubs take no arguments
 
-The weak driver init stubs of wlan_drv_init.c, bluetooth_drv_init.c,
-gps_drv_init.c and fm_drv_init.c are defined with (void), as their
-prototypes declare them; clang 23 rejects the empty list.
+The weak driver init stubs of wlan_drv_init.c are defined with (void),
+as their prototypes declare them; clang 23 rejects the empty list.
 ---
- .../common/common_detect/drv_init/bluetooth_drv_init.c    | 2 +-
- connectivity/common/common_detect/drv_init/fm_drv_init.c  | 2 +-
- connectivity/common/common_detect/drv_init/gps_drv_init.c | 2 +-
  .../common/common_detect/drv_init/wlan_drv_init.c         | 8 ++++----
- 4 files changed, 7 insertions(+), 7 deletions(-)
+ 1 file changed, 4 insertions(+), 4 deletions(-)
 
-diff --git a/connectivity/common/common_detect/drv_init/bluetooth_drv_init.c b/connectivity/common/common_detect/drv_init/bluetooth_drv_init.c
-index 559d158..ef17b78 100644
---- a/connectivity/common/common_detect/drv_init/bluetooth_drv_init.c
-+++ b/connectivity/common/common_detect/drv_init/bluetooth_drv_init.c
-@@ -21,7 +21,7 @@
- #include "bluetooth_drv_init.h"
- 
- #ifdef CONFIG_MTK_COMBO_BT
--int __attribute__((weak)) mtk_wcn_stpbt_drv_init()
-+int __attribute__((weak)) mtk_wcn_stpbt_drv_init(void)
- {
- 	WMT_DETECT_PR_INFO("Not implement mtk_wcn_stpbt_drv_init\n");
- 	return 0;
-diff --git a/connectivity/common/common_detect/drv_init/fm_drv_init.c b/connectivity/common/common_detect/drv_init/fm_drv_init.c
-index 4ec149e..955eb9e 100644
---- a/connectivity/common/common_detect/drv_init/fm_drv_init.c
-+++ b/connectivity/common/common_detect/drv_init/fm_drv_init.c
-@@ -21,7 +21,7 @@
- #include "fm_drv_init.h"
- 
- #ifdef CONFIG_MTK_FMRADIO
--int __attribute__((weak)) mtk_wcn_fm_init()
-+int __attribute__((weak)) mtk_wcn_fm_init(void)
- {
- 	WMT_DETECT_PR_INFO("no impl. mtk_wcn_fm_init\n");
- 	return 0;
-diff --git a/connectivity/common/common_detect/drv_init/gps_drv_init.c b/connectivity/common/common_detect/drv_init/gps_drv_init.c
-index 298e4bb..6edfb4f 100644
---- a/connectivity/common/common_detect/drv_init/gps_drv_init.c
-+++ b/connectivity/common/common_detect/drv_init/gps_drv_init.c
-@@ -21,7 +21,7 @@
- #include "gps_drv_init.h"
- 
- #ifdef CONFIG_MTK_COMBO_GPS
--int __attribute__((weak)) mtk_wcn_stpgps_drv_init()
-+int __attribute__((weak)) mtk_wcn_stpgps_drv_init(void)
- {
- 	WMT_DETECT_PR_INFO("no impl. mtk_wcn_stpgps_drv_init\n");
- 	return 0;
 diff --git a/connectivity/common/common_detect/drv_init/wlan_drv_init.c b/connectivity/common/common_detect/drv_init/wlan_drv_init.c
 index 7b28ad9..824fd64 100644
 --- a/connectivity/common/common_detect/drv_init/wlan_drv_init.c

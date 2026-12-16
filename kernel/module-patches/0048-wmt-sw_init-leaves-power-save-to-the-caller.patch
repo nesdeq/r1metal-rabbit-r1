@@ -1,19 +1,19 @@
-From e145758c9e8265739a701aa266d9ae7d482cc64b Mon Sep 17 00:00:00 2001
+From 97f57086552f1b3a4efd480b15433a5f5aabac5c Mon Sep 17 00:00:00 2001
 From: r1metal <r1metal@localhost>
 Date: Wed, 21 Oct 2026 11:40:37 +0200
-Subject: [PATCH] wmt: the combo chips' sw_init leaves power save to the
- caller, as the SoC's does
+Subject: [PATCH] wmt: sw_init leaves power save to the caller
 
-The MT6620, MT6628, MT6630 and MT6632 sw_init do not enable or disable
-power save: STP is not ready yet, so the call does nothing, and the
-caller's ENABLE_PSM_MONITOR starts it. MT6628's wmt_lib_ps_ctrl(0) for
-SDIO is kept.
+The SoC's, MT6620's, MT6628's, MT6630's and MT6632's sw_init do not
+enable or disable power save: STP is not ready yet, so the call fails
+and does nothing, and the caller's ENABLE_PSM_MONITOR starts it.
+MT6628's wmt_lib_ps_ctrl(0) for SDIO is kept.
 ---
  connectivity/common/common_main/core/wmt_ic_6620.c | 11 +----------
  connectivity/common/common_main/core/wmt_ic_6628.c | 11 ++---------
  connectivity/common/common_main/core/wmt_ic_6630.c | 12 +-----------
  connectivity/common/common_main/core/wmt_ic_6632.c | 12 +-----------
- 4 files changed, 5 insertions(+), 41 deletions(-)
+ connectivity/common/common_main/core/wmt_ic_soc.c  | 11 +----------
+ 5 files changed, 6 insertions(+), 51 deletions(-)
 
 diff --git a/connectivity/common/common_main/core/wmt_ic_6620.c b/connectivity/common/common_main/core/wmt_ic_6620.c
 index 9b033ad..8b40ceb 100644
@@ -105,6 +105,28 @@ index 20847f0..a461b50 100644
  	return 0;
  }
  
+diff --git a/connectivity/common/common_main/core/wmt_ic_soc.c b/connectivity/common/common_main/core/wmt_ic_soc.c
+index 0a5032b..32f11da 100644
+--- a/connectivity/common/common_main/core/wmt_ic_soc.c
++++ b/connectivity/common/common_main/core/wmt_ic_soc.c
+@@ -1746,16 +1746,7 @@ static INT32 mtk_wcn_soc_sw_init(P_WMT_HIF_CONF pWmtHifConf)
+ 	}
+ #endif
+ 
+-#if CFG_WMT_PS_SUPPORT
+-	osal_assert(gp_soc_info != NULL);
+-	if (gp_soc_info != NULL) {
+-		if (gp_soc_info->bPsmSupport != MTK_WCN_BOOL_FALSE)
+-			wmt_lib_ps_enable();
+-		else
+-			wmt_lib_ps_disable();
+-	}
+-#endif
+-
++	/* STP is not ready here; the caller's ENABLE_PSM_MONITOR starts PSM. */
+ 	WMT_STEP_DO_ACTIONS_FUNC(STEP_TRIGGER_POINT_POWER_ON_END);
+ 
+ 	return 0;
 -- 
-2.56.0
+2.47.3
 

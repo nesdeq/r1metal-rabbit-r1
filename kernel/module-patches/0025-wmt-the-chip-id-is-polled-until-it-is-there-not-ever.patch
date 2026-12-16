@@ -3,20 +3,21 @@ From: r1metal <r1metal@localhost>
 Date: Wed, 14 Oct 2026 11:18:44 +0200
 Subject: [PATCH] wmt: the chip id is polled until it is there, not every 20 ms
 
-After a read without the chip id, polling_consys_chipid reads it every 1
-to 2 ms for up to a retry's 20 ms and loads the ROM patches once the id
-is there, instead of sleeping 20 ms, 24 at HZ=250, before the next read.
+After a read without the chip id, which it logs at info,
+polling_consys_chipid reads it every 1 to 2 ms for up to a retry's 20 ms
+and loads the ROM patches once the id is there, instead of sleeping 20
+ms, 24 at HZ=250, before the next read.
 ---
- .../common/common_main/platform/mt6765.c      | 23 +++++++++++++++----
- 1 file changed, 19 insertions(+), 4 deletions(-)
+ .../common/common_main/platform/mt6765.c      | 20 ++++++++++++++++++-
+ 1 file changed, 19 insertions(+), 1 deletion(-)
 
 diff --git a/connectivity/common/common_main/platform/mt6765.c b/connectivity/common/common_main/platform/mt6765.c
-index f5bd0ce..2ee1381 100644
+index 7aab54a..f49ae47 100644
 --- a/connectivity/common/common_main/platform/mt6765.c
 +++ b/connectivity/common/common_main/platform/mt6765.c
-@@ -97,6 +97,12 @@
- ********************************************************************************
- */
+@@ -100,6 +100,12 @@
+ /* What CONSYS_IP_VER_OFFSET reads once the chip has named itself. */
+ #define CONSYS_IP_VER_ID	0x10020300
  
 +/* Poll interval while the chip comes up, as in MediaTek's sequences. */
 +#define CONSYS_POLL_INTERVAL_US	1000
@@ -27,32 +28,29 @@ index f5bd0ce..2ee1381 100644
  /*******************************************************************************
  *                             D A T A   T Y P E S
  ********************************************************************************
-@@ -877,6 +883,18 @@ static INT32 polling_consys_chipid(VOID)
+@@ -880,6 +886,18 @@ static INT32 polling_consys_chipid(VOID)
  	/*12.poll CONNSYS CHIP ID until chipid is returned  0x18070008 */
  	while (retry-- > 0) {
  		consys_ver_id = CONSYS_REG_READ(conn_reg.mcu_top_misc_off_base + CONSYS_IP_VER_OFFSET);
-+		if (consys_ver_id != 0x10020300) {
++		if (consys_ver_id != CONSYS_IP_VER_ID) {
 +			ktime_t start = ktime_get();
 +			unsigned long limit = jiffies + OSAL_MSLEEP_JIFFIES(CONSYS_CHIPID_RETRY_MS);
 +
 +			/* Not up yet: poll the id for up to one retry's time. */
 +			WMT_PLAT_PR_INFO("CONSYS version id(0x%08x) not there yet, retry(%d)\n", consys_ver_id, retry);
-+			while (consys_ver_id != 0x10020300 && time_before(jiffies, limit)) {
++			while (consys_ver_id != CONSYS_IP_VER_ID && time_before(jiffies, limit)) {
 +				usleep_range(CONSYS_POLL_INTERVAL_US, 2 * CONSYS_POLL_INTERVAL_US);
 +				consys_ver_id = CONSYS_REG_READ(conn_reg.mcu_top_misc_off_base + CONSYS_IP_VER_OFFSET);
 +			}
 +			OSAL_WAIT_LOG("chip id", start);
 +		}
- 		if (consys_ver_id == 0x10020300) {
+ 		if (consys_ver_id == CONSYS_IP_VER_ID) {
  			WMT_PLAT_PR_INFO("retry(%d)consys version id(0x%08x)\n", retry, consys_ver_id);
  			consys_hw_ver = CONSYS_REG_READ(conn_reg.mcu_base + CONSYS_HW_ID_OFFSET);
-@@ -887,11 +905,8 @@ static INT32 polling_consys_chipid(VOID)
+@@ -890,8 +908,8 @@ static INT32 polling_consys_chipid(VOID)
  			if (consys_dl_rom_patch(consys_ver_id, consys_fw_ver) == 0)
  				break;
  			WMT_PLAT_PR_ERR("ROM patch download failed after version id(0x%08x)\n", consys_ver_id);
--		} else {
--			/* The id reads 0 for a while after power-on: no fault. */
--			WMT_PLAT_PR_INFO("CONSYS version id(0x%08x) not there yet, retry(%d)\n", consys_ver_id, retry);
 +			msleep(CONSYS_CHIPID_RETRY_MS);
  		}
 -		msleep(20);

@@ -9,12 +9,12 @@ or I/O trace: setting it frees the first two and empties every trace
 ring, as "echo 2 > /proc/blocktag/blockio" does, and clearing it
 allocates them again.
 ---
- .../misc/mediatek/blocktag/blocktag-core.c    | 32 ++++++++++++++++++-
- drivers/mmc/core/mtk_mmc_block.c              |  7 ++++
- 2 files changed, 38 insertions(+), 1 deletion(-)
+ .../misc/mediatek/blocktag/blocktag-core.c    | 70 ++++++++++++++-----
+ drivers/mmc/core/mtk_mmc_block.c              |  7 ++
+ 2 files changed, 58 insertions(+), 19 deletions(-)
 
 diff --git a/drivers/misc/mediatek/blocktag/blocktag-core.c b/drivers/misc/mediatek/blocktag/blocktag-core.c
-index 65c1a4eba..9cda514fb 100644
+index 65c1a4eba..391c8c52f 100644
 --- a/drivers/misc/mediatek/blocktag/blocktag-core.c
 +++ b/drivers/misc/mediatek/blocktag/blocktag-core.c
 @@ -27,6 +27,7 @@
@@ -25,7 +25,77 @@ index 65c1a4eba..9cda514fb 100644
  #include <trace/events/block.h>
  #include <trace/events/ufs.h>
  #include <trace/events/writeback.h>
-@@ -1961,12 +1962,41 @@ static void btag_trace_writeback_dirty_page(void *data,
+@@ -1094,11 +1095,36 @@ static size_t mtk_btag_seq_sub_show_usedmem(char **buff, unsigned long *size,
+ 	return used_mem;
+ }
+ 
++/* on: the page logger and the dump buffer are there; off: neither is */
++static void mtk_btag_switch(bool on)
++{
++	if (on == mtk_btag_enable)
++		return;
++	if (on) {
++		mtk_btag_enable = mtk_btag_allocate_pidlogger();
++		if (mtk_btag_enable)
++			mtk_btag_allocate_aee_buffer();
++	} else {
++		mtk_btag_destroy_pidlogger();
++		mtk_btag_destroy_aee_buffer();
++		mtk_btag_enable = false;
++	}
++}
++
++static void mtk_btag_clear_traces(void)
++{
++	struct mtk_blocktag *btag, *n;
++
++	mutex_lock(&mtk_btag_list_lock);
++	list_for_each_entry_safe(btag, n, &mtk_btag_list, list)
++		mtk_btag_clear_trace(&btag->rt);
++	mutex_unlock(&mtk_btag_list_lock);
++}
++
+ /* clear all ringtraces */
+ static ssize_t mtk_btag_main_write(struct file *file, const char __user *ubuf,
+ 	size_t count, loff_t *ppos)
+ {
+-	struct mtk_blocktag *btag, *n;
+ 	int ret;
+ 	char cmd[MICTX_PROC_CMD_BUF_SIZE] = { 0 };
+ 
+@@ -1112,25 +1138,14 @@ static ssize_t mtk_btag_main_write(struct file *file, const char __user *ubuf,
+ 	if (ret < 0)
+ 		goto err;
+ 
+-	if (cmd[0] == '1') {
+-		if (!mtk_btag_enable) {
+-			mtk_btag_enable = mtk_btag_allocate_pidlogger();
+-			if (mtk_btag_enable)
+-				mtk_btag_allocate_aee_buffer();
+-		}
+-	} else if (cmd[0] == '2') {
+-		if (mtk_btag_enable) {
+-			mtk_btag_destroy_pidlogger();
+-			mtk_btag_destroy_aee_buffer();
+-			mtk_btag_enable = false;
+-		}
+-	} else if (cmd[0] != '0')
++	if (cmd[0] == '1')
++		mtk_btag_switch(true);
++	else if (cmd[0] == '2')
++		mtk_btag_switch(false);
++	else if (cmd[0] != '0')
+ 		pr_info(TAG " %s: cmd[%c] is not supported\n", __func__, cmd[0]);
+ 
+-	mutex_lock(&mtk_btag_list_lock);
+-	list_for_each_entry_safe(btag, n, &mtk_btag_list, list)
+-		mtk_btag_clear_trace(&btag->rt);
+-	mutex_unlock(&mtk_btag_list_lock);
++	mtk_btag_clear_traces();
+ err:
+ 	return count;
+ }
+@@ -1961,12 +1976,29 @@ static void btag_trace_writeback_dirty_page(void *data,
  	mtk_btag_pidlog_set_pid(page, PIDLOG_MODE_MM_MARK_DIRTY, true);
  }
  
@@ -33,23 +103,11 @@ index 65c1a4eba..9cda514fb 100644
 +static int mtk_btag_follow_printk(struct notifier_block *nb,
 +	unsigned long event, void *unused)
 +{
-+	struct mtk_blocktag *btag, *n;
++	bool silent = printk_silenced();
 +
-+	if (printk_silenced()) {
-+		if (mtk_btag_enable) {
-+			mtk_btag_destroy_pidlogger();
-+			mtk_btag_destroy_aee_buffer();
-+			mtk_btag_enable = false;
-+		}
-+		mutex_lock(&mtk_btag_list_lock);
-+		list_for_each_entry_safe(btag, n, &mtk_btag_list, list)
-+			mtk_btag_clear_trace(&btag->rt);
-+		mutex_unlock(&mtk_btag_list_lock);
-+	} else if (!mtk_btag_enable) {
-+		mtk_btag_enable = mtk_btag_allocate_pidlogger();
-+		if (mtk_btag_enable)
-+			mtk_btag_allocate_aee_buffer();
-+	}
++	mtk_btag_switch(!silent);
++	if (silent)
++		mtk_btag_clear_traces();
 +	return NOTIFY_OK;
 +}
 +

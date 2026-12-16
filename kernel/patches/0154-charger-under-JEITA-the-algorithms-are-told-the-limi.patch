@@ -1,4 +1,4 @@
-From 6d8c650f9aa51810b9fcc642ac606c17347b9d74 Mon Sep 17 00:00:00 2001
+From 648a7943fce56d38fb417b8d535fbf49c2b3116c Mon Sep 17 00:00:00 2001
 From: r1metal <r1metal@localhost>
 Date: Wed, 21 Oct 2026 10:13:08 +0200
 Subject: [PATCH] charger: under JEITA the algorithms are told the limits in
@@ -13,10 +13,10 @@ mtk_pd takes as a limit, answering ALG_NOT_READY with every adapter.
  1 file changed, 14 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/power/supply/mtk_basic_charger.c b/drivers/power/supply/mtk_basic_charger.c
-index 9d25dccdc..3f67389b1 100644
+index 61307e062..e4902961c 100644
 --- a/drivers/power/supply/mtk_basic_charger.c
 +++ b/drivers/power/supply/mtk_basic_charger.c
-@@ -205,24 +205,36 @@ static bool select_charging_current_limit(struct mtk_charger *info,
+@@ -202,24 +202,36 @@ static bool select_charging_current_limit(struct mtk_charger *info,
  	}
  
  	if (info->enable_sw_jeita) {
@@ -56,5 +56,5 @@ index 9d25dccdc..3f67389b1 100644
  		/* not support charge control interface for thermal
  		 * if sw jeita is enabled, which will replace thermal policy
 -- 
-2.56.0
+2.47.3
 

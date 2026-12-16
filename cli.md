@@ -23,6 +23,7 @@
 | [`record`](#record) | Record a running R1's screen into an MP4 |
 | [`bootloader`](#bootloader) | Print the bootloader's variables and its log, leaving the R1 in fastboot |
 | [`build`](#build) | Build the boot image and the overlay from source |
+| [`profile`](#profile) | Take the profile a running R1 recorded for a build to optimize by |
 | [`visibility`](#visibility) | Report every item of the source that reaches further than what uses it |
 
 ## Options of every command
@@ -100,6 +101,7 @@ Then it writes `super` and the logo, and boots Rabbit OS from slot a. The preloa
 - the conversation and the robot's memory
 - settings and known networks
 - the OpenAI key and its ledger
+- the Hue bridge's key
 - Signal's account and conversations
 
 `FILE` is an [age](https://age-encryption.org/v1) file under that passphrase. What is the device's own stays out: the battery's gauge and usage, the modem's and the SIM's files, the logs and the stamp of its flash.
@@ -166,7 +168,7 @@ The firmware on the release page also has the debug shell, which adds these verb
 
 | Verb | Does |
 |---|---|
-| `ls PATH`, `cat PATH`, `dmesg` | A directory's entries, a file's text, or the kernel log. |
+| `ls PATH`, `cat PATH`, `dmesg` | A directory's entries, the text of a file of at most 49152 bytes, or the kernel log. |
 | `write PATH TEXT`, `rm PATH`, `mkdir PATH`, `rmdir PATH` | Writes a file, removes one file, creates a directory with its parents, or removes an empty directory. |
 | `read PATH OFFSET LENGTH`, `append PATH BASE64` | Part of a file as one base64 line, at most 49152 bytes, or decoded base64 appended to a file. |
 | `sum PATH` | The SHA-256 of a file's bytes. |
@@ -174,8 +176,9 @@ The firmware on the release page also has the debug shell, which adds these verb
 | `stage`, `commit` | Makes the directory a restore's files are staged in, and confirms the staged files. Only with the gate open. |
 | `tunnel BASE64` | Hands over a WireGuard tunnel's config, the text `wg-quick` takes, in base64. Only with the gate open. |
 | `bench` | Times the codecs, the camera's pictures and the vector kernels on the R1. |
+| `profile` | Writes the profile a firmware of `build --profile instrument` recorded; any other refuses it. |
 
-Until `unlock` has taken the safe's passphrase, the shell reaches neither Signal's files, the tunnel's config, the safe's key files nor a restore's. Three wrong passphrases, and none is checked until the R1 starts anew. A cable pulled shuts the gate. The shell never reaches the memory of any process or a file held in memory alone, however the path is written.
+Until `unlock` has taken the safe's passphrase, the shell reaches none of these: Signal's files, the tunnel's config, the OpenAI key, the Hue bridge's key, the known networks, the SIM's PIN, the safe's key files, a restore's files and the data partition's block devices. Three wrong passphrases, and none is checked until the R1 starts anew. A cable pulled shuts the gate. The shell never reaches the memory of any process or a file held in memory alone, however the path is written.
 
 ## logs
 
@@ -225,7 +228,7 @@ Prints the bootloader's variables and its log. The R1 stays in fastboot.
 ## build
 
 ```
-./r1 build [--stock DIR] [--out FILE] [--overlay FILE] [--enable-extras]
+./r1 build [--stock DIR] [--out FILE] [--overlay FILE] [--enable-extras] [--profile instrument]
 ```
 
 Builds the kernel and the firmware from [r1metal's source](https://github.com/nesdeq/r1metal-rabbit-r1-source), and runs in a clone of it. `build` runs on Linux on x86-64 or arm64, and on macOS in a Lima VM. The first build fetches the kernel's source, Rabbit's modules, LLVM and musl, about 17 GB.
@@ -236,6 +239,15 @@ Builds the kernel and the firmware from [r1metal's source](https://github.com/ne
 | `--out FILE` | The boot image written. Default `out/boot.img`. |
 | `--overlay FILE` | The overlay written. Default `out/dtbo.img`. |
 | `--enable-extras` | Build the firmware with its extras, which the menus show only then: the Pokédex. |
+| `--profile instrument` | Build a firmware that records a profile as it runs, for [`profile pull`](#profile). Without it, `build` optimizes by `profiles/init.profdata` where it is there. |
+
+## profile
+
+```
+./r1 profile pull
+```
+
+Has an R1 that runs a firmware of `build --profile instrument` write its profile, merges it into `profiles/init.profdata` of the source tree and deletes it on the R1. The next `build` optimizes by it. Pull before a reboot or a flash: until then the R1 keeps the profile in memory alone.
 
 ## visibility
 
