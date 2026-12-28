@@ -50,7 +50,7 @@ Writes the boot image and the overlay to the slot the R1 does not boot from, and
 | `--overlay FILE` | The device tree overlay. Default `out/dtbo.img`. |
 | `--both` | Write both slots, the one the R1 boots from last. |
 | `--wipe` | Erase user data first: everything r1metal keeps. |
-| `--log off\|on\|debug` | How much the R1 logs from its first line until logging is set on the R1 (the debug screen's LOG line, or `./r1 sh log`). `debug` also logs debug lines. Default `on`. |
+| `--log off\|on\|debug` | How much the R1 logs from its first line until logging is set on the R1 (the debug screen's LOG line, or `./r1 sh log`). `debug` also logs debug lines. Default `off`. |
 
 Once it has checked the boot image and the overlay and brought the R1 into fastboot, and before it writes anything, `flash` asks for an OpenAI key. The key is not shown as it is typed, and `flash` checks it with OpenAI. Enter flashes without a key. An R1 that runs r1metal with its safe open and already keeps a key is not asked, unless the flash erases user data and with it the key: with `--wipe`, or where the bootloader has to be unlocked. An R1 whose safe is shut cannot tell whether it keeps a key, and is asked. The R1 keeps the key in `/data/.r1metal/openai/key`, in the safe its passphrase opens.
 

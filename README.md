@@ -170,10 +170,10 @@ curl -LO $base/boot.img -LO $base/dtbo.img
 **3. Flash.** Turn the R1 off, run this, then plug the R1 in:
 
 ```sh
-./r1 flash boot.img --overlay dtbo.img --log off
+./r1 flash boot.img --overlay dtbo.img
 ```
 
-Paste your OpenAI key when asked; `r1` checks it and puts it on the R1. The first flash erases the R1. When `r1` is done, the R1 starts r1metal. With `--log off` it keeps no logs; `./r1 sh log on` switches them on.
+Paste your OpenAI key when asked; `r1` checks it and puts it on the R1. The first flash erases the R1. When `r1` is done, the R1 starts r1metal. It keeps no logs until `./r1 sh log on` switches them on.
 
 **4. Choose a passphrase** of 6 to 12 characters when the R1 first starts, and type it again. It encrypts everything the R1 keeps of you, and the R1 asks for it at every start. Nothing recovers a lost one: only a flash with `--wipe` starts over, erasing everything.
 
