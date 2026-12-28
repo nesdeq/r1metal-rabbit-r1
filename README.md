@@ -2,7 +2,7 @@
 
 <h1 align="center">r1metal: custom firmware for the Rabbit R1</h1>
 
-<p align="center">Rabbit OS out. Linux and one fast Rust program (direct to hardware) in, and the whole firmware is<br><b>20 MB</b><br>YES YOU READ THAT RIGHT!<br>Your Rabbit R1 becomes a quick, quiet AI companion that runs on your own OpenAI key.</p>
+<p align="center">Rabbit OS out. Linux and one fast Rust program (direct to hardware) in, and the whole firmware is<br><b>21 MB</b><br>YES YOU READ THAT RIGHT!<br>Your Rabbit R1 becomes a quick, quiet AI companion that runs on your own OpenAI key.</p>
 
 <p align="center"><a href="docs/video/r1metal-demo.mp4"><img src="docs/images/demo.gif" alt="r1metal on a Rabbit R1: the robot answers and switches between the six themes, the timer counts down beside the battery, photos show as pixel art and as taken, the palettes change the colors"></a></p>
 <p align="center"><a href="docs/video/r1metal-demo.mp4"><b>Watch the full demo</b></a> (4:43, recorded on the R1) · <a href="docs/MANUAL.md"><b>Read the manual</b></a> (<a href="docs/MANUAL.pdf">PDF</a>)</p>
@@ -129,7 +129,7 @@ That fixes what held the R1 back:
 
 As a side project, `r1` came about: a flasher that flashes and restores the R1 hassle-free from macOS or Linux, one file with nothing else to install. Its commands are in [cli.md](cli.md).
 
-The kernel patches and configuration are in [`kernel/`](kernel). The full source, 271,000 lines of Rust built as a functional core and an imperative shell, is in [r1metal-rabbit-r1-source](https://github.com/nesdeq/r1metal-rabbit-r1-source).
+The kernel patches and configuration are in [`kernel/`](kernel). The full source, 275,000 lines of Rust built as a functional core and an imperative shell, is in [r1metal-rabbit-r1-source](https://github.com/nesdeq/r1metal-rabbit-r1-source).
 
 ## Install
 

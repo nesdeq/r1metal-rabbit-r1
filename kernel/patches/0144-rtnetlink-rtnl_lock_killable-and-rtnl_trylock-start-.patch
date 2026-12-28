@@ -1,8 +1,8 @@
 From f496d2a4b8fd8571fd75d5282c0d3d1d318c89ce Mon Sep 17 00:00:00 2001
 From: r1metal <r1metal@localhost>
 Date: Tue, 20 Oct 2026 13:28:36 +0200
-Subject: [PATCH] rtnetlink: every way of taking the lock starts the hold
- monitor's clock
+Subject: [PATCH] rtnetlink: rtnl_lock_killable() and rtnl_trylock() start the
+ hold monitor's clock
 
 rtnl_lock_killable() and rtnl_trylock() record their holder with
 rtnl_get_btrace() once they hold the lock, as rtnl_lock() does, so the

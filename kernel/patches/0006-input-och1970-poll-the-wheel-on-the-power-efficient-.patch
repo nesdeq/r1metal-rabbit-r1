@@ -7,12 +7,14 @@ Subject: [PATCH] input: och1970: poll the wheel on the power efficient
 On the per-CPU system workqueue the wheel's 50 ms poll keeps waking the
 CPU it first ran on. system_power_efficient_wq is unbound
 (CONFIG_WQ_POWER_EFFICIENT_DEFAULT), so the scheduler places each run.
+A resume sets the flag the poll goes on by before it queues the poll,
+which on another CPU may end before the next line runs.
 ---
- drivers/input/touchscreen/och1970.c | 9 ++++++---
- 1 file changed, 6 insertions(+), 3 deletions(-)
+ drivers/input/touchscreen/och1970.c | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
 
 diff --git a/drivers/input/touchscreen/och1970.c b/drivers/input/touchscreen/och1970.c
-index 4d8358c42..4659b472c 100644
+index 4d8358c42..53d767891 100644
 --- a/drivers/input/touchscreen/och1970.c
 +++ b/drivers/input/touchscreen/och1970.c
 @@ -413,14 +413,16 @@ static void och1970_dump_work(struct work_struct *data)
@@ -27,11 +29,12 @@ index 4d8358c42..4659b472c 100644
  void och1970_resume(void)
  {
  	printk(" och1970_resume ");
++	resume_flag = true;
  	if (och1970)
 -		schedule_delayed_work(&och1970->dump_work, 0);
+-	resume_flag = true;
 +		queue_delayed_work(system_power_efficient_wq,
 +				   &och1970->dump_work, 0);
- 	resume_flag = true;
  }
  EXPORT_SYMBOL(och1970_resume);
 @@ -510,7 +512,8 @@ static int och1970_probe(struct i2c_client *client, const struct i2c_device_id *

@@ -149,7 +149,7 @@ Every r1metal accepts these verbs:
 | `reboot`, `bootloader`, `poweroff` | Restarts, restarts into the bootloader, or powers off. |
 | `input ptt down`, `input ptt up`, `input wheel N`, `input touch X Y`, `input lift` | Injects that input into whatever shows. |
 | `input pose upright\|right-up\|upside-down\|left-up` | A viewfinder or a large video behaves as if the R1 were held that way. This lasts until the accelerometer reports otherwise. |
-| `anim on`, `anim off` | The frame pacing test. `off` answers with its statistics. |
+| `anim on`, `anim off` | The frame pacing test on the debug screen. `on` is refused while a window shows: the passphrase's, the one that scans, the bell's or a ringing call's. `off` answers with its statistics. |
 | `clock SECONDS MINUTES` | Sets the clocks to seconds since the epoch (UTC) and the UTC offset to minutes. `./r1 sh clock` sends this computer's. |
 | `time` | Queries the time and place services. |
 | `radio on`, `radio off` | Keeps the radio powered until `off` or the next sleep. |
@@ -228,7 +228,7 @@ Prints the bootloader's variables and its log. The R1 stays in fastboot.
 ## build
 
 ```
-./r1 build [--stock DIR] [--out FILE] [--overlay FILE] [--enable-extras] [--profile instrument]
+./r1 build [--stock DIR] [--out FILE] [--overlay FILE] [--enable-extras] [--profile instrument|use]
 ```
 
 Builds the kernel and the firmware from [r1metal's source](https://github.com/nesdeq/r1metal-rabbit-r1-source), and runs in a clone of it. `build` runs on Linux on x86-64 or arm64, and on macOS in a Lima VM. The first build fetches the kernel's source, Rabbit's modules, LLVM and musl, about 17 GB.
@@ -239,7 +239,8 @@ Builds the kernel and the firmware from [r1metal's source](https://github.com/ne
 | `--out FILE` | The boot image written. Default `out/boot.img`. |
 | `--overlay FILE` | The overlay written. Default `out/dtbo.img`. |
 | `--enable-extras` | Build the firmware with its extras, which the menus show only then: the Pokédex. |
-| `--profile instrument` | Build a firmware that records a profile as it runs, for [`profile pull`](#profile). Without it, `build` optimizes by `profiles/init.profdata` where it is there. |
+| `--profile instrument` | Build a firmware that records a profile as it runs, for [`profile pull`](#profile). |
+| `--profile use` | Optimize the firmware by `profiles/init.profdata`. Without `--profile`, `build` neither records nor takes a profile. |
 
 ## profile
 
@@ -247,7 +248,7 @@ Builds the kernel and the firmware from [r1metal's source](https://github.com/ne
 ./r1 profile pull
 ```
 
-Has an R1 that runs a firmware of `build --profile instrument` write its profile, merges it into `profiles/init.profdata` of the source tree and deletes it on the R1. The next `build` optimizes by it. Pull before a reboot or a flash: until then the R1 keeps the profile in memory alone.
+Has an R1 that runs a firmware of `build --profile instrument` write its profile, merges it into `profiles/init.profdata` of the source tree and deletes it on the R1. `build --profile use` optimizes by it. Pull before a reboot or a flash: until then the R1 keeps the profile in memory alone.
 
 ## visibility
 

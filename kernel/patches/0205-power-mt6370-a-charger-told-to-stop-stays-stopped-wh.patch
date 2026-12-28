@@ -15,10 +15,10 @@ last set to and sets it so again as the power path comes back on.
  1 file changed, 13 insertions(+)
 
 diff --git a/drivers/misc/mediatek/pmic/mt6370/mt6370_pmu_charger.c b/drivers/misc/mediatek/pmic/mt6370/mt6370_pmu_charger.c
-index cc6900ddb..4c4c7ef09 100755
+index b8d4deb18..9728f7a51 100755
 --- a/drivers/misc/mediatek/pmic/mt6370/mt6370_pmu_charger.c
 +++ b/drivers/misc/mediatek/pmic/mt6370/mt6370_pmu_charger.c
-@@ -185,6 +185,8 @@ struct mt6370_pmu_charger_data {
+@@ -182,6 +182,8 @@ struct mt6370_pmu_charger_data {
  	struct regulator_dev *otg_rdev;
  
  	bool pp_en;
@@ -27,7 +27,7 @@ index cc6900ddb..4c4c7ef09 100755
  	union power_supply_propval *old_propval;
  };
  
-@@ -1957,6 +1959,8 @@ static int mt6370_enable_charging(struct charger_device *chg_dev, bool en)
+@@ -1954,6 +1956,8 @@ static int mt6370_enable_charging(struct charger_device *chg_dev, bool en)
  		(chg_data->chip, MT6370_PMU_REG_CHGCTRL2, MT6370_MASK_CHG_EN);
  	if (ret < 0)
  		dev_notice(chg_data->dev, "%s: fail, en = %d\n", __func__, en);
@@ -36,7 +36,7 @@ index cc6900ddb..4c4c7ef09 100755
  	mutex_unlock(&chg_data->ichg_access_lock);
  	mt6370_power_supply_changed(chg_data);
  	return ret;
-@@ -2059,6 +2063,7 @@ static int mt6370_is_safety_timer_enable(struct charger_device *chg_dev,
+@@ -2056,6 +2060,7 @@ static int mt6370_is_safety_timer_enable(struct charger_device *chg_dev,
  static int mt6370_enable_power_path(struct charger_device *chg_dev, bool en)
  {
  	int ret = 0;
@@ -44,7 +44,7 @@ index cc6900ddb..4c4c7ef09 100755
  	struct mt6370_pmu_charger_data *chg_data =
  		dev_get_drvdata(&chg_dev->dev);
  
-@@ -2068,6 +2073,7 @@ static int mt6370_enable_power_path(struct charger_device *chg_dev, bool en)
+@@ -2065,6 +2070,7 @@ static int mt6370_enable_power_path(struct charger_device *chg_dev, bool en)
  				__func__, en, chg_data->pp_en);
  	if (en == chg_data->pp_en)
  		goto out;
@@ -52,7 +52,7 @@ index cc6900ddb..4c4c7ef09 100755
  
  	ret = (en ? mt6370_pmu_reg_clr_bit : mt6370_pmu_reg_set_bit)
  		(chg_data->chip, MT6370_PMU_REG_CHGCTRL1,
-@@ -2085,6 +2091,12 @@ static int mt6370_enable_power_path(struct charger_device *chg_dev, bool en)
+@@ -2082,6 +2088,12 @@ static int mt6370_enable_power_path(struct charger_device *chg_dev, bool en)
  	chg_data->pp_en = en;
  out:
  	mutex_unlock(&chg_data->pp_lock);
@@ -65,7 +65,7 @@ index cc6900ddb..4c4c7ef09 100755
  	return ret;
  }
  
-@@ -4787,6 +4799,7 @@ static int mt6370_pmu_charger_probe(struct platform_device *pdev)
+@@ -4784,6 +4796,7 @@ static int mt6370_pmu_charger_probe(struct platform_device *pdev)
  	mutex_init(&chg_data->attach_lock);
  #endif
  	chg_data->pp_en = true;

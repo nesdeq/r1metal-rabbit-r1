@@ -13,7 +13,7 @@ one-byte id is read into a u8, not an int with three bytes unset.
  1 file changed, 11 insertions(+), 11 deletions(-)
 
 diff --git a/drivers/input/touchscreen/och1970.c b/drivers/input/touchscreen/och1970.c
-index 4659b472c..f2c4ca037 100644
+index 53d767891..0f885d8d1 100644
 --- a/drivers/input/touchscreen/och1970.c
 +++ b/drivers/input/touchscreen/och1970.c
 @@ -419,7 +419,7 @@ static void och1970_dump_work(struct work_struct *data)
@@ -22,9 +22,9 @@ index 4659b472c..f2c4ca037 100644
  {
 -	printk(" och1970_resume ");
 +	pr_info("och1970_resume\n");
+ 	resume_flag = true;
  	if (och1970)
  		queue_delayed_work(system_power_efficient_wq,
- 				   &och1970->dump_work, 0);
 @@ -429,7 +429,7 @@ EXPORT_SYMBOL(och1970_resume);
  
  void och1970_suspend(void)

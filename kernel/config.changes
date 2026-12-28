@@ -35,7 +35,7 @@ CONFIG_NR_CPUS=8
 # CONFIG_PROFILING is not set
 # CONFIG_UPROBE_EVENTS is not set
 
-# Packet filtering and connection tracking, whose collector runs twice a second.
+# Packet filtering and connection tracking, whose collector runs 8 times a second.
 # CONFIG_NETFILTER is not set
 
 # Android's interprocess plumbing.
